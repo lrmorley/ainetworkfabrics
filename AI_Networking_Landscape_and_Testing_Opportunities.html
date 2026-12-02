@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>The Unbundling of AI Cluster Fabrics — Architecture, Strategy &amp; Testing Landscape</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* 3. Shared tokens */
+      --positive: #2b6e52;
+      --warning: #785008;
+      --focus: #1f4e5f;
+      --tag-bg: #f5e6c4;
+      --secondary-border: #c8c4b8;
+      --alert-soft-bg: #fdf1ef;
+      --positive-soft-bg: #eef5f1;
+      --slate-soft-bg: #edf3f5;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.35rem, 1.5rem + 3.4vw, 4rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.25rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.18vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Briefing Dossier Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      line-height: 1.2;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Typography */
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.07;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.13;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      line-height: 1.22;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.28rem);
+      line-height: 1.45;
+      color: var(--secondary);
+      margin: var(--space-md) 0;
+    }
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+    }
+    .prose p {
+      margin: 0 0 var(--space-md) 0;
+    }
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    /* Hero asymmetric split */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      line-height: 1.08;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-card .caption {
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Dossier Navigation Strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .toc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-chip:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .toc-chip span.num {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: 1px solid var(--secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn.is-active,
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.is-active:hover:not(:disabled),
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .select-input, .num-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: 1px solid var(--secondary-border);
+      border-radius: var(--rounded);
+      width: 100%;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+      line-height: 1.48;
+    }
+    table.dossier-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-md);
+      white-space: nowrap;
+    }
+    table.dossier-table tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+    }
+    table.dossier-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    table.dossier-table tbody tr:hover {
+      background: var(--surface-container);
+    }
+    table.dossier-table td.num,
+    table.dossier-table th.num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    table.dossier-table td.dim-cell {
+      font-weight: 600;
+      color: var(--secondary);
+      min-width: 165px;
+    }
+    table.dossier-table tr.is-highlighted td {
+      background: var(--slate-soft-bg);
+    }
+
+    /* Tags / Chips */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      background: var(--tag-bg);
+      color: var(--tertiary);
+      line-height: 1.4;
+    }
+    .tag-slate {
+      background: var(--slate-soft-bg);
+      color: var(--secondary);
+    }
+    .tag-positive {
+      background: var(--positive-soft-bg);
+      color: var(--positive);
+    }
+    .tag-alert {
+      background: var(--alert-soft-bg);
+      color: var(--error);
+    }
+
+    /* Warm stone aside box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-box .aside-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    /* Asymmetric split blocks */
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .split-4-8 {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Card grids */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Section spacing stack */
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Interactive Tier Deep-Dive Panel */
+    .tier-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .tier-subcard {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .tier-subcard h4 {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--secondary);
+    }
+    .tier-subcard p {
+      font-size: 0.9375rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* SVG Fabric Schematic */
+    .schematic-box {
+      width: 100%;
+      min-height: 310px;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .schematic-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .regime-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .metric-mini {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .metric-mini .val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    /* Chart Container */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      height: 340px;
+      margin-top: var(--space-md);
+    }
+
+    /* Clos Calculator Output */
+    .clos-output-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .clos-stat {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .clos-stat .big-val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary);
+      margin-top: var(--space-xs);
+    }
+    .plane-bar {
+      display: grid;
+      gap: 4px;
+      margin-top: var(--space-md);
+      height: 20px;
+    }
+    .plane-slice {
+      background: var(--data-1);
+      border-radius: 2px;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .plane-slice.is-fault {
+      background: var(--data-4);
+    }
+
+    /* Market Profile Cards */
+    .market-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .market-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-sm);
+    }
+    .market-kv {
+      display: grid;
+      gap: var(--space-sm);
+      font-size: 0.9375rem;
+    }
+    .market-kv-row strong {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Testing Matrix Cards */
+    .test-stage-card {
+      border-left: 3px solid var(--secondary);
+    }
+    .test-stage-card.is-selected {
+      border-left-color: var(--data-2);
+      background: var(--surface-container-low);
+    }
+    .tool-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-sm) 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .tool-item {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .tool-item-name {
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .tool-item-desc {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Bottleneck Index Cards */
+    .bottleneck-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    .bottleneck-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    /* Footer */
+    .dossier-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .source-list {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+
+    /* Scroll reveal subtle fade */
+    .reveal-section {
+      opacity: 1;
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .split-5-7,
+      .split-7-5,
+      .split-4-8 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .kpi-grid,
+      .regime-metrics,
+      .clos-output-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .bottleneck-item {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      table.dossier-table thead th,
+      table.dossier-table tbody td {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- MASTHEAD & EXECUTIVE BRIEFING -->
+    <header class="section-stack" aria-label="Executive Briefing Header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Briefing</span>
+          <span class="dossier-meta">AI Infrastructure &amp; Network Strategy // December 2026</span>
+        </div>
+        <span class="dossier-meta">100K+ XPU Fabric &amp; Validation Dossier</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-title">The Unbundling of AI Cluster Fabrics</h1>
+          <p class="standfirst">
+            Why $630B+ in 2026 AI infrastructure spend is dismantling single-vendor vertical silos—and turning L1-to-Digital-Twin validation into a mandatory production gate.
+          </p>
+          <div class="prose">
+            <p>
+              AI cluster networking has shifted from a secondary server interconnect into the primary determinant of distributed training Job Completion Time (JCT), inference token cost, and gigawatt-scale capital efficiency. As leading technology firms commit over $630 billion to AI infrastructure in 2026, buyers are systematically dismantling proprietary lock-in in favor of heterogeneous, multi-vendor fabrics.
+            </p>
+            <p>
+              By mid-2025, Ethernet surpassed InfiniBand in new scale-out AI fabric builds. While NVIDIA continues to anchor turnkey rack-scale co-design with Vera Rubin NVL72, ConnectX-9 SuperNICs, and Spectrum-6/Quantum-X800 fabrics, hyperscalers and frontier labs have converged on open transport specifications—most notably Ultra Ethernet Consortium (UEC) 1.0/1.1 and OpenAI’s Multipath Reliable Connection (MRC)—to run best-effort, multi-vendor Ethernet at 100,000-GPU scale. Yet unbundling shifts integration risk onto the operator, transforming physical-layer characterization, protocol emulation, and Network Digital Twins from lab overhead into mission-critical infrastructure.
+            </p>
+          </div>
+          <nav class="toc-strip" aria-label="Briefing Sections">
+            <a class="toc-chip" href="#sec-01"><span class="num">01</span> Fabric Taxonomy</a>
+            <a class="toc-chip" href="#sec-02"><span class="num">02</span> Congestion &amp; Transport</a>
+            <a class="toc-chip" href="#sec-03"><span class="num">03</span> Silicon &amp; Clos Physics</a>
+            <a class="toc-chip" href="#sec-04"><span class="num">04</span> Market &amp; Supply Chain</a>
+            <a class="toc-chip" href="#sec-05"><span class="num">05</span> Testing Opportunities</a>
+            <a class="toc-chip" href="#sec-06"><span class="num">06</span> 2031 Chokepoints</a>
+          </nav>
+        </div>
+
+        <div class="kpi-grid" aria-label="Headline Industry Figures">
+          <div class="figure-card kpi-card">
+            <span class="mono-label">2026 AI Infra Capex</span>
+            <div class="value">$630B+</div>
+            <p class="caption">Projected 2026 spend by leading tech firms driving multi-vendor fabric unbundling (NGI Report).</p>
+          </div>
+          <div class="figure-card kpi-card">
+            <span class="mono-label">Scale-Out Inflection</span>
+            <div class="value">Mid-2025</div>
+            <p class="caption">Point at which Ethernet overtook InfiniBand in new scale-out AI fabric deployments.</p>
+          </div>
+          <div class="figure-card kpi-card">
+            <span class="mono-label">Switch Silicon Tier</span>
+            <div class="value">102.4T</div>
+            <p class="caption">Four-way 200G PAM4 race across Tomahawk 6, Cisco G300, Spectrum-6, and custom ASICs.</p>
+          </div>
+          <div class="figure-card kpi-card">
+            <span class="mono-label">Scale-Across by 2030</span>
+            <div class="value">~$9B</div>
+            <p class="caption">Projected multi-site AI WAN optical &amp; deep-buffer routing market (Cignal AI).</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 01: ARCHITECTURAL TAXONOMY -->
+    <section id="sec-01" class="section-stack reveal-section" aria-labelledby="h-sec-01">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">01 // Taxonomy</span>
+          <span class="dossier-meta">Scale-Up, Scale-Out &amp; Scale-Across</span>
+        </div>
+        <span class="dossier-meta">Copper Backplanes to 100+ km Coherent DWDM</span>
+      </div>
+
+      <div>
+        <h2 id="h-sec-01" class="section-title">Three Distinct Fabric Tiers Govern Everything from Copper Backplanes to 100-km Fiber</h2>
+        <p class="standfirst">
+          Architectural unbundling is splitting AI networking along physical reach, memory semantics, and buffer budgets—each creating distinct multi-vendor interoperability surfaces.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="dossier-table" aria-label="Architectural Taxonomy Comparison Table">
+          <thead>
+            <tr>
+              <th>Architectural Dimension</th>
+              <th>Scale-Up (Intra-Node / Intra-Rack)</th>
+              <th>Scale-Out (Inter-Rack / Cluster Fabric)</th>
+              <th>Scale-Across (Multi-Site DCI / AI WAN)</th>
+            </tr>
+          </thead>
+          <tbody id="taxonomy-tbody">
+            <tr data-dim="reach">
+              <td class="dim-cell">Primary Scope &amp; Reach</td>
+              <td>8 to 72+ XPUs (up to ~1,000 target in UALink); copper backplanes/DAC (&le;3 m) or intra-pod optics</td>
+              <td>1,000 to 131,072+ XPUs across rows/halls; 50 m–2 km AOC or single-mode optical transceivers</td>
+              <td>Multi-campus, metro, and regional sites (10 km to 100+ km); coherent DWDM/ZR+ optics</td>
+            </tr>
+            <tr data-dim="protocols">
+              <td class="dim-cell">Dominant Protocols</td>
+              <td>NVLink 5/6, AMD Infinity Fabric, UALink 200G 1.0, PCIe Gen 5/6, ESUN/SUE, Google ICI + MEMS OCS</td>
+              <td>InfiniBand (NDR/XDR), RoCEv2, UEC (UET 1.0/1.1), OpenAI MRC, MetaRoCE, AWS SRD/EFA</td>
+              <td>RoCEv2 over IPoDWDM, EVPN-MPLS, SRv6; NVIDIA Spectrum-XGS; Broadcom Jericho4 scheduled fabric</td>
+            </tr>
+            <tr data-dim="semantics">
+              <td class="dim-cell">Communication Semantics</td>
+              <td>Load/Store/Atomic memory semantics (LSA) with hardware or software coherency; OCS is protocol-agnostic</td>
+              <td>One-sided RDMA (Write/Read) and message semantics; unordered direct placement in UET/MRC/SRD</td>
+              <td>RDMA collective synchronization and gradient exchange over routed WAN tunnels with MACsec/IPsec encryption</td>
+            </tr>
+            <tr data-dim="flow">
+              <td class="dim-cell">Flow &amp; Congestion Control</td>
+              <td>Credit-Based Flow Control (CBFC) on NVLink/PCIe; bufferless optical light paths on OCS</td>
+              <td>IB: CBFC; RoCEv2: ECN/DCQCN + L2 PFC; UEC/MRC: RTT/ECN + SACK/NACK + packet trimming + LLR</td>
+              <td>Deep-buffer Virtual Output Queuing (VOQ), RTT-compensated congestion control, SR-TE, TI-LFA fast reroute</td>
+            </tr>
+            <tr data-dim="buffers">
+              <td class="dim-cell">Switching &amp; Buffer Model</td>
+              <td>Low-radix crossbar / NVSwitch (&lt;150–250 ns target for UALink switches); minimal or zero packet buffering</td>
+              <td>Shallow unified on-chip SRAM (165.2–267 MB at 51.2T–102.4T); cut-through switching; multi-plane ECMP/AR</td>
+              <td>Deep two-tier buffers (on-chip SRAM + 32+ GB off-chip HBM) to absorb 500 MB+ Bandwidth-Delay Product</td>
+            </tr>
+            <tr data-dim="platforms">
+              <td class="dim-cell">Representative Platforms</td>
+              <td>NVIDIA Vera Rubin NVL72, AMD MI355X UBB 2.0, Google Palomar OCS (TPU v7 Ironwood)</td>
+              <td>NVIDIA Spectrum-6 and Quantum-X800, Broadcom Tomahawk 5/6, Cisco G300, AMD Pensando Pollara/Vulcano</td>
+              <td>Broadcom Jericho4 (51.2T), NVIDIA Spectrum-XGS, Acacia/Marvell 800ZR+/1600ZR coherent pluggables</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Tier Deep-Dive Explorer -->
+      <div class="figure-card" id="tier-explorer-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); border-bottom:var(--card-border); padding-bottom:var(--space-md);">
+          <div>
+            <span class="mono-label">Interactive Architecture Deep-Dive</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Inspect Tier-Specific Semantics, Rack Divergence &amp; Optical Boundaries</h3>
+          </div>
+          <div class="btn-row" role="group" aria-label="Select Fabric Tier">
+            <button type="button" class="btn is-active" id="tier-btn-scaleup" onclick="selectTier('scaleup')">Scale-Up (LSA &amp; OCS)</button>
+            <button type="button" class="btn" id="tier-btn-scaleout" onclick="selectTier('scaleout')">Scale-Out (RDMA &amp; Fabrics)</button>
+            <button type="button" class="btn" id="tier-btn-scaleacross" onclick="selectTier('scaleacross')">Scale-Across (AI WAN)</button>
+          </div>
+        </div>
+        <div id="tier-detail-container"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: SCALE-OUT CONGESTION & PACKET SPRAYING -->
+    <section id="sec-02" class="section-stack reveal-section" aria-labelledby="h-sec-02">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">02 // Transport Evolution</span>
+          <span class="dossier-meta">Congestion Control &amp; Packet Spraying</span>
+        </div>
+        <span class="dossier-meta">UEC 1.0/1.1 &middot; OpenAI MRC &middot; MetaRoCE &middot; Spectrum-X</span>
+      </div>
+
+      <div>
+        <h2 id="h-sec-02" class="section-title">Packet-Spraying Ethernet Replaces PFC Lossless Fabrics to Eliminate 80x Collapse</h2>
+        <p class="standfirst">
+          Shifting ordering and congestion intelligence from switch queues into endpoint SuperNICs resolves ECMP hash collisions and Priority Flow Control storms simultaneously.
+        </p>
+      </div>
+
+      <div class="split-5-7">
+        <div class="prose">
+          <p>
+            While InfiniBand (400G NDR and 800G Quantum-X800) uses link-level Credit-Based Flow Control to eliminate buffer-drop loss natively, scaling classic RoCEv2 over Ethernet across thousands of GPUs exposed three compounding failure modes that directly inflate training JCT.
+          </p>
+          <p>
+            First, <strong>PFC pause storms and threshold inversion</strong> occur when a switch’s Layer 2 PFC X_OFF watermark trips faster than the 15–40 &micro;s RTT ECN/DCQCN control loop. Upstream PAUSE frames on Priority 3 (DSCP 24/26) trigger head-of-line blocking, P99 tail-latency spikes, and circular deadlocks broken only by 100–200 ms switch watchdog drops.
+          </p>
+          <p>
+            Second, <strong>ECMP hash collisions</strong> pile low-entropy synchronous collective elephant flows onto single spine uplinks. Third, <strong>na&iuml;ve packet spraying</strong> breaks classic RoCEv2 Reliable Connection (RC) NICs: HPE testing on ConnectX-6 Dx showed throughput collapsing by <strong>more than 80x</strong> under fabric spraying without out-of-order (OOO) support, while EuroSys 2026 (<em>Themis</em>) and APNet 2025 showed commodity RNICs emit spurious NACK storms—with just a 1% CNP rate on one congested link depressing aggregate utilization across three healthy paths by up to 60%.
+          </p>
+          <p>
+            Open standards now eliminate PFC altogether. <strong>UEC 1.0 (June 2025) and 1.1 (October 2026)</strong> pair UDP source-port packet spraying with Reliable Unordered Delivery (RUD), Link Layer Retry (LLR), and packet trimming across 1,000,000+ endpoints. <strong>OpenAI’s Multipath Reliable Connection (MRC)</strong>—published via OCP in May 2026 with Broadcom, NVIDIA, AMD, and Microsoft—carries RDMA virtual addresses and remote keys on every packet for direct OOO placement, pairs SACK/NACK and packet trimming with AMD’s NSCC and optional SRv6 uSID, and survived rebooting four Tier-1 switches mid-training on GB200 clusters without disrupting job progress.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <span class="mono-label">Interactive Transport Schematic</span>
+              <h3 class="subhead" style="margin-top:var(--space-xs);" id="regime-title">Classic RoCEv2 (ECMP + L2 PFC)</h3>
+            </div>
+            <div class="btn-row" role="group" aria-label="Select Transport Regime">
+              <button type="button" class="btn is-active" id="reg-btn-roce" onclick="selectRegime('roce')">RoCEv2 + PFC</button>
+              <button type="button" class="btn" id="reg-btn-naive" onclick="selectRegime('naive')">Na&iuml;ve Spraying</button>
+              <button type="button" class="btn" id="reg-btn-mrc" onclick="selectRegime('mrc')">UEC / OpenAI MRC</button>
+              <button type="button" class="btn" id="reg-btn-spx" onclick="selectRegime('spx')">Spectrum-X (JSQ AR)</button>
+            </div>
+          </div>
+
+          <div class="schematic-box">
+            <svg id="transport-svg" class="schematic-svg" viewBox="0 0 640 280" role="img" aria-labelledby="regime-title"></svg>
+          </div>
+
+          <p id="regime-summary" style="font-size:0.9375rem; margin:var(--space-md) 0 0 0; color:var(--on-surface);"></p>
+
+          <div class="regime-metrics" id="regime-metrics"></div>
+        </div>
+      </div>
+
+      <div class="card-grid-2">
+        <div class="aside-box">
+          <div class="aside-title">Hyperscaler Production Precedents: MetaRoCE &amp; DSF</div>
+          <p style="margin:0; font-size:0.95rem;">
+            Meta’s published scale-out evolution progressed from its SIGCOMM 2024 RoCEv2 architecture to its Disaggregated Scheduled Fabric (DSF, October 2025) and <strong>MetaRoCE</strong>—striping connections across standard ECMP switches with per-path sequence numbers, direct memory placement, ECN/receiver fair-share incast hints, and explicit PFC elimination.
+          </p>
+        </div>
+        <div class="aside-box">
+          <div class="aside-title">Cloud Precedent: AWS EFA &amp; Scalable Reliable Datagram (SRD)</div>
+          <p style="margin:0; font-size:0.95rem;">
+            Running on custom Nitro DPUs, <strong>AWS EFA/SRD</strong> pioneered RTT-guided multipath packet spraying and out-of-order delivery in production cloud AI and HPC clusters—directly validating the architectural thesis later standardized in UEC and OpenAI MRC.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: SILICON & TOPOLOGY EVOLUTION -->
+    <section id="sec-03" class="section-stack reveal-section" aria-labelledby="h-sec-03">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">03 // Silicon &amp; Clos Physics</span>
+          <span class="dossier-meta">SerDes, On-Die SRAM Squeeze &amp; Multi-Plane Topologies</span>
+        </div>
+        <span class="dossier-meta">25.6T &rarr; 102.4T &rarr; 409.6T</span>
+      </div>
+
+      <div>
+        <h2 id="h-sec-03" class="section-title">Shrinking On-Die SRAM Forces 2-Tier Multi-Plane Topologies and Co-Packaged Optics</h2>
+        <p class="standfirst">
+          Switching capacity has quadrupled from 25.6T to 102.4T, but on-die SRAM per terabit has compressed by more than 40%—leaving shallow-buffer silicon dependent on multipath spraying and packet trimming.
+        </p>
+      </div>
+
+      <div class="split-7-5">
+        <div class="figure-card">
+          <span class="mono-label">Silicon Buffer Compression</span>
+          <h3 class="subhead" style="margin-top:var(--space-xs);">Aggregate Switch Capacity vs. On-Die SRAM per Tbps</h3>
+          <p class="mono-label" style="margin-top:0;">Capacity (Tbps, bars) vs. Buffer Density (MB/Tbps, line) across merchant &amp; vendor ASICs</p>
+          <div class="chart-wrap">
+            <canvas id="bufferChart"></canvas>
+          </div>
+          <p class="mono-label" style="margin-top:var(--space-sm); margin-bottom:0;">
+            Source: Hardware tracker specs (Tomahawk 4/5/6, Cisco Silicon One G300). On-die SRAM scales slower than 5nm/3nm SerDes I/O.
+          </p>
+        </div>
+
+        <div class="prose">
+          <p>
+            Dividing unified on-chip SRAM by switching capacity exposes a tightening architectural constraint. Broadcom’s Tomahawk 4 (25.6 Tbps) provided 113.66 MB (~4.4 MB/Tbps). Tomahawk 5 (51.2 Tbps) stepped down to 165.2 MB (~3.2 MB/Tbps), while the 102.4 Tbps generation compresses further to 267 MB on Tomahawk 6 (~2.6 MB/Tbps) and 252 MB on Cisco Silicon One G300 (~2.5 MB/Tbps).
+          </p>
+          <p>
+            Because on-die SRAM scales far more slowly than logic and 200G PAM4 SerDes I/O on 5nm and 3nm nodes, campus switches have shrinking burst absorption margin per bit. This physical squeeze accelerates reliance on endpoint packet spraying, hardware adaptive routing, and packet trimming—while pushing sustained congestion and wide-area workloads to HBM-backed Virtual Output Queuing silicon such as Broadcom’s 51.2T Jericho4 (on-chip SRAM plus 32+ GB off-chip HBM).
+          </p>
+          <p>
+            At the electrical-optical boundary, 200G PAM4 lanes limit passive copper and Active Copper Cables to roughly 3–4 meters, driving 1.6T pluggable optics today and making Co-Packaged Optics (CPO) essential—such as Broadcom TH6-Davisson (~70% lower optical power vs. pluggables) and NVIDIA Spectrum-6 silicon photonics—as 400G SerDes (204.8T/409.6T and 3.2T ports) arrives post-2027.
+          </p>
+        </div>
+      </div>
+
+      <!-- Switch Silicon Table -->
+      <div class="table-wrap">
+        <table class="dossier-table" aria-label="Switch Silicon Roadmap and Buffer Architecture">
+          <thead>
+            <tr>
+              <th>Switch Silicon</th>
+              <th class="num">Capacity</th>
+              <th>SerDes &amp; Link Speeds</th>
+              <th>Max Native Radix</th>
+              <th>Buffer Architecture (MB/Tbps)</th>
+              <th>Optical / Packaging</th>
+              <th>Primary Fabric Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Broadcom Tomahawk 4</strong><br><span class="mono-label">BCM56990 &middot; 7nm</span></td>
+              <td class="num">25.6 Tbps</td>
+              <td>50G / 100G PAM4 class</td>
+              <td>64&times; 400G class</td>
+              <td>113.66 MB unified SRAM (~4.4 MB/Tbps)</td>
+              <td>Pluggable 400G QSFP-DD</td>
+              <td>Prior-gen 400G AI scale-out</td>
+            </tr>
+            <tr>
+              <td><strong>Broadcom Tomahawk 5</strong><br><span class="mono-label">BCM78900 &middot; 5nm</span></td>
+              <td class="num">51.2 Tbps</td>
+              <td>512&times; 100G PAM4</td>
+              <td>64&times; 800G (OSFP) or 128&times; 400G</td>
+              <td>165.2 MB unified SRAM (~3.2 MB/Tbps)</td>
+              <td>Pluggable 800G or CPO; &le;4 m ACC copper</td>
+              <td>800G AI scale-out leaf/spine</td>
+            </tr>
+            <tr>
+              <td><strong>Broadcom Tomahawk 6</strong><br><span class="mono-label">BCM78914 &middot; 3nm</span></td>
+              <td class="num">102.4 Tbps</td>
+              <td>200G or 100G PAM4</td>
+              <td>128&times; 800G or 64&times; 1.6T</td>
+              <td>267 MB unified SRAM (~2.6 MB/Tbps)</td>
+              <td>TH6-Davisson CPO (~70% lower optical power vs. pluggables)</td>
+              <td>Open 100K+ XPU 2-tier scale-out / scale-up</td>
+            </tr>
+            <tr>
+              <td><strong>Cisco Silicon One G300</strong><br><span class="mono-label">Shipping H2 2026</span></td>
+              <td class="num">102.4 Tbps</td>
+              <td>200G SerDes</td>
+              <td>102.4T class (port SKUs undisclosed)</td>
+              <td>252 MB shared buffer (~2.5 MB/Tbps; 2.5x G200)</td>
+              <td>High-density AI Ethernet optics</td>
+              <td>Multi-vendor AI scale-out leaf/spine</td>
+            </tr>
+            <tr>
+              <td><strong>NVIDIA Spectrum-6</strong><br><span class="mono-label">SN6000 / SN6810 / SN6800</span></td>
+              <td class="num">102.4T (1-chip)<br>409.6T (4-chip)</td>
+              <td>200G / 224G PAM4 SerDes</td>
+              <td>128&times; 800G (512&times; 200G)</td>
+              <td>Proprietary JSQ adaptive-routing shallow buffer</td>
+              <td>Integrated Silicon Photonics CPO (5x optical power eff. claimed)</td>
+              <td>Vera Rubin Spectrum-X &amp; Multiplane fabrics</td>
+            </tr>
+            <tr>
+              <td><strong>Broadcom Jericho3 / 4</strong><br><span class="mono-label">Deep-Buffer VOQ</span></td>
+              <td class="num">28.8T (J3)<br>51.2T (J4)</td>
+              <td>100G (J3) / 200G-class (J4)</td>
+              <td>Chassis / fabric router scale</td>
+              <td>Two-tier: On-chip SRAM + 32+ GB off-chip HBM VOQ</td>
+              <td>Embedded MACsec; lossless RoCE &gt;100 km</td>
+              <td>Scheduled 3-tier spine &amp; Scale-Across DCI</td>
+            </tr>
+            <tr>
+              <td><strong>Next-Gen Roadmap</strong><br><span class="mono-label">Spectrum-7 / Post-2027</span></td>
+              <td class="num">204.8T &rarr; 409.6T</td>
+              <td>400G SerDes / USFP (400G/lane)</td>
+              <td>1.6T &rarr; 3.2T optical ports</td>
+              <td>Shrinking SRAM/Tbps vs. disaggregated HBM</td>
+              <td>CPO inflection at 3.2T generation (2027+ roadmap)</td>
+              <td>Post-Rubin / Feynman scale-out</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Multi-Plane Clos Topology Calculator -->
+      <div class="figure-card">
+        <div class="split-4-8">
+          <div class="section-stack" style="gap:var(--space-md);">
+            <div>
+              <span class="mono-label">Interactive Topology Model</span>
+              <h3 class="subhead" style="margin-top:var(--space-xs);">Multi-Plane Clos Scale Calculator</h3>
+              <p style="font-size:0.9375rem; color:var(--on-surface-variant); margin:0;">
+                Model how splitting high-speed NIC ports across independent switch planes flattens 3-tier fabrics back to 2 tiers (k&sup2;/2 endpoints).
+              </p>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="clos-asic">Switch ASIC Physical Radix (800G Ports)</label>
+              <select class="select-input" id="clos-asic" onchange="updateClosModel()">
+                <option value="64">64 &times; 800G (51.2 Tbps — e.g., Tomahawk 5)</option>
+                <option value="128" selected>128 &times; 800G (102.4 Tbps — e.g., TH6 / Spectrum-6)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="clos-planes">Multi-Plane Split per 800G XPU NIC</label>
+              <select class="select-input" id="clos-planes" onchange="updateClosModel()">
+                <option value="1">1 Plane (1 &times; 800G — Single Fabric)</option>
+                <option value="2">2 Planes (2 &times; 400G — Dual Plane)</option>
+                <option value="4" selected>4 Planes (4 &times; 200G — Quad 200G Plane)</option>
+                <option value="8">8 Planes (8 &times; 100G — OpenAI MRC / Spectrum-X)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="clos-tiers">Clos Topology Depth</label>
+              <select class="select-input" id="clos-tiers" onchange="updateClosModel()">
+                <option value="2" selected>2-Tier Leaf-Spine (k&sup2; / 2, Max 3 Hops)</option>
+                <option value="3">3-Tier Fat-Tree Clos (k&sup3; / 4, Max 5 Hops)</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="applyClosPreset(64, 1, 2)">DeepSeek 2-Tier (2,048)</button>
+              <button type="button" class="btn" onclick="applyClosPreset(64, 8, 2)">8-Plane 51.2T (131K)</button>
+              <button type="button" class="btn" onclick="applyClosPreset(128, 4, 2)">4-Plane 102.4T (131K)</button>
+            </div>
+          </div>
+
+          <div class="section-stack" style="gap:var(--space-md);">
+            <div class="clos-output-grid" id="clos-outputs"></div>
+            <div class="tier-subcard">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <span class="mono-label">Plane Blast Radius (1 Plane Fault Simulation)</span>
+                <span class="mono-label" id="clos-blast-label">25% Capacity Impact</span>
+              </div>
+              <div class="plane-bar" id="clos-plane-bar" aria-hidden="true"></div>
+              <p id="clos-note" style="font-size:0.9rem; color:var(--on-surface-variant); margin-top:var(--space-sm); margin-bottom:0;"></p>
+            </div>
+            <div class="aside-box" style="padding:var(--space-md);">
+              <div class="aside-title">Topology &amp; Checkpointing Reality Check</div>
+              <p style="margin:0; font-size:0.9rem;">
+                Even on non-blocking 2-tier fabrics, architects trade off <strong>rail-optimized</strong> layouts (isolating GPU indices 0..7 for AllReduce) against <strong>hybrid-rail/tree</strong> designs (full bisection for sparse MoE AllToAll). Meanwhile, synchronous training checkpoints cause thousands of ranks to write optimizer state concurrently, saturating storage controllers and collapsing GPU utilization (<code>DCGM_FI_PROF_SM_ACTIVE</code>) across the cluster.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: MARKET MAP & SUPPLY CHAIN STRATEGY -->
+    <section id="sec-04" class="section-stack reveal-section" aria-labelledby="h-sec-04">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">04 // Market &amp; Supply Chain</span>
+          <span class="dossier-meta">Hyperscalers, Neoclouds &amp; Silicon Coalitions</span>
+        </div>
+        <span class="dossier-meta">Dual-Sourcing vs. GPU-Backed Leverage</span>
+      </div>
+
+      <div>
+        <h2 id="h-sec-04" class="section-title">Dual-Sourcing Hyperscalers vs. Leveraged Neoclouds Reshape the Supply Chain</h2>
+        <p class="standfirst">
+          Investment-grade buyers enforce architectural substitutability across merchant and vendor silicon, while credit-constrained neoclouds diversify away from single-vendor concentration and InP optical bottlenecks.
+        </p>
+      </div>
+
+      <div class="prose">
+        <p>
+          Buyer behavior splits sharply along balance-sheet lines. Investment-grade <strong>hyperscalers</strong> deploy NVIDIA GPUs at massive scale to retain enterprise workloads while engineering parallel silicon and open Ethernet alternatives to cap vendor pricing power. Meta’s parallel development of <strong>IceCube</strong> (Broadcom Tomahawk 6) and <strong>IceCube-N</strong> (NVIDIA Spectrum-6) on nearly identical 102.4T designs exemplifies enforced substitutability, while Google’s reported 1-million-TPU deal with Anthropic and AWS’s 144-chip Trainium3 UltraServers anchor proprietary vertical economics. In response, NVIDIA has selectively opened its stack—contributing MGX/DSX designs to OCP, launching <strong>NVLink Fusion</strong> for third-party CPUs/XPUs, and supporting MRC and Google’s Falcon transport.
+        </p>
+        <p>
+          <strong>Neoclouds</strong> accelerated into production by adopting NVIDIA’s turnkey stacks, yet J.P. Morgan and Dealroom credit analyses highlight growing tension between high-yield GPU-collateralized debt and anchor-tenant concentration—evidenced by Q2 2026 disclosures of CoreWeave’s 626 million interest-driven net loss, Nebius’s 27 billion Meta Vera Rubin deals, and Lambda’s $50 billion backlog dominated by a $35 billion Anthropic commitment. Across all segments, physical bottlenecks—specifically <strong>indium-phosphide (InP) laser shortages</strong> for 800G/1.6T optics, transformers, switchgear, and energized utility power—increasingly dictate cluster go-live schedules.
+        </p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <span class="mono-label" id="market-count-label">Showing 8 Strategic Profiles</span>
+        <div class="btn-row" role="group" aria-label="Filter Market Segments">
+          <button type="button" class="btn is-active" id="mkt-btn-all" onclick="filterMarket('all')">All Players</button>
+          <button type="button" class="btn" id="mkt-btn-hyperscaler" onclick="filterMarket('hyperscaler')">Hyperscalers</button>
+          <button type="button" class="btn" id="mkt-btn-neocloud" onclick="filterMarket('neocloud')">Neoclouds &amp; Neutral Cloud</button>
+          <button type="button" class="btn" id="mkt-btn-silicon" onclick="filterMarket('silicon')">Silicon &amp; Open Ecosystem</button>
+        </div>
+      </div>
+
+      <div class="card-grid-2" id="market-grid"></div>
+    </section>
+
+    <!-- SECTION 05: TESTING, VALIDATION & DESIGN-TO-DEPLOYMENT OPPORTUNITIES -->
+    <section id="sec-05" class="section-stack reveal-section" aria-labelledby="h-sec-05">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">05 // Testing Opportunities</span>
+          <span class="dossier-meta">Design-to-Deployment Validation Ecosystem</span>
+        </div>
+        <span class="dossier-meta">L1 PAM4 &rarr; L2–L7 Emulation &rarr; Day-2 Digital Twins</span>
+      </div>
+
+      <div>
+        <h2 id="h-sec-05" class="section-title">Multi-Vendor Disaggregation Turns L1-to-Digital-Twin Validation Into a Production Gate</h2>
+        <p class="standfirst">
+          When operators mix 200G/lane merchant switches, third-party optics, open NOS stacks, and endpoint-spraying NICs, testing shifts from periodic lab QA to the primary enabler of heterogeneous cluster ROI.
+        </p>
+      </div>
+
+      <div class="prose">
+        <p>
+          Turnkey single-vendor clusters hid physical, link-layer, and congestion-control integration inside proprietary qualification suites. Disaggregated 200G-per-lane Ethernet and UALink fabrics transfer that integration risk directly onto cloud architects and systems teams. Every failure mode documented across Scale-Up, Scale-Out, and Scale-Across translates into a concrete testing and automation opportunity across three lifecycle stages.
+        </p>
+      </div>
+
+      <!-- Interactive Testing Opportunity Explorer -->
+      <div class="figure-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:var(--space-md); border-bottom:var(--card-border); padding-bottom:var(--space-md);">
+          <div>
+            <span class="mono-label">Interactive Lifecycle &amp; Failure-Mode Matrix</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Map Interoperability Risks to Toolchains, Metrics &amp; Strategic Gaps</h3>
+          </div>
+          <div class="control-group" style="min-width:260px;">
+            <label class="control-label" for="test-risk-filter">Filter by Architectural Failure Mode</label>
+            <select class="select-input" id="test-risk-filter" onchange="filterTesting(this.value)">
+              <option value="all" selected>All Lifecycle Stages &amp; Risks</option>
+              <option value="l1">L1 Signal Integrity: 200G/224G PAM4, LDO &amp; LLR</option>
+              <option value="l27">L2–L7 Collectives: OOO NACK Storms, Incast &amp; WAN PQC</option>
+              <option value="twin">Day-2 Operations: ECN/PFC Drift &amp; Pre-Change Safety</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card-grid-3" id="testing-grid" style="margin-top:var(--space-lg);"></div>
+      </div>
+
+      <div class="aside-box">
+        <div class="aside-title">Strategic White Space: Where Independent Benchmarks Are Still Missing</div>
+        <p style="margin:0; font-size:0.95rem;">
+          A major opportunity exists for vendor-neutral test labs and open benchmarking consortia (such as emerging IETF BMWG AI fabric drafts). Three high-stakes areas in 2026 still rely primarily on vendor claims rather than independent multi-vendor tests: <strong>(1)</strong> quantifying end-to-end JCT impact when offloading Scale-Across encapsulation and encryption onto switch ASICs (Jericho4/P4) versus DPUs (BlueField-4) versus 800ZR+ coherent pluggables; <strong>(2)</strong> head-to-head step-time parity between NVIDIA Spectrum-X hardware Adaptive Routing and open UEC/MRC packet spraying under identical multi-tenant incast; and <strong>(3)</strong> multi-operator Optical Circuit Switching (OCS) orchestration for GPU fabrics outside Google’s TPU fleet.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 06: TOP 5 INTEROPERABILITY BOTTLENECKS (2026-2031) -->
+    <section id="sec-06" class="section-stack reveal-section" aria-labelledby="h-sec-06">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">06 // 5-Year Outlook</span>
+          <span class="dossier-meta">Interoperability Chokepoints (2026–2031)</span>
+        </div>
+        <span class="dossier-meta">Strategic Priorities for Architects &amp; Test Leaders</span>
+      </div>
+
+      <div>
+        <h2 id="h-sec-06" class="section-title">Five Interoperability Chokepoints Will Define AI Networking Through 2031</h2>
+        <p class="standfirst">
+          Physical L1–L3 compliance no longer guarantees L7 training goodput; resolving these five boundaries will separate reliable gigawatt AI factories from stranded compute.
+        </p>
+      </div>
+
+      <div class="section-stack" style="gap:var(--space-md);">
+        <article class="bottleneck-item">
+          <span class="index-num">01</span>
+          <div>
+            <h3 class="subhead">Cross-Vendor Congestion Control &amp; Packet-Spraying Desynchronization</h3>
+            <p style="margin:0;">
+              While UEC 1.1, OpenAI MRC, and merchant ASICs all embrace multipath spraying, mixing switch-based Adaptive Routing or packet trimming with disparate NIC congestion loops (DCQCN, NSCC, and RTT-based algorithms) risks catastrophic throughput collapse. Empirical EuroSys 2026 and APNet 2025 results show uncoordinated selective-repeat RNICs emit NACK storms while single-path ECN feedback can depress aggregate multi-path utilization by up to 60%.
+            </p>
+            <div class="bottleneck-meta">
+              <span class="tag tag-alert">Critical Risk</span>
+              <span class="tag tag-slate">Scale-Out L2–L4</span>
+              <span class="tag">Mitigation: UET/MRC Profile Conformance Testing</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bottleneck-item">
+          <span class="index-num">02</span>
+          <div>
+            <h3 class="subhead">Scale-Up Fragmentation (NVLink Fusion vs. UALink vs. ESUN/SUE)</h3>
+            <p style="margin:0;">
+              Rather than converging on a single intra-rack interconnect, the market is splitting across NVIDIA NVLink 6 / NVLink Fusion, UALink 200G 1.0 (which omits optical definitions in v1.0 and depends on PCIe for host security/enumeration), and Broadcom/OCP’s Ethernet-framed ESUN/SUE. Pooling heterogeneous XPUs confronts mismatched PHYs (128G PCIe vs. 224G Ethernet), software-vs-hardware coherency boundaries, and NCCL-to-RCCL translation overhead.
+            </p>
+            <div class="bottleneck-meta">
+              <span class="tag tag-alert">Structural Split</span>
+              <span class="tag tag-slate">Scale-Up L1–L4</span>
+              <span class="tag">Mitigation: Dual-Stack PHY &amp; Coherency Boundary Validation</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bottleneck-item">
+          <span class="index-num">03</span>
+          <div>
+            <h3 class="subhead">200G/400G PAM4 Signal Integrity, CPO Serviceability &amp; InP Optical Supply</h3>
+            <p style="margin:0;">
+              Moving to 200G—and toward 400G—per lane shrinks copper reach to roughly 3–4 meters and tightens multi-vendor FEC, retimer, and Linear Drive Optics (LDO) margins. With indium-phosphide (InP) lasers already supply-constrained in 2026 and Co-Packaged Optics (CPO) becoming mandatory by the 204.8T/409.6T (3.2T port) generation, cross-vendor optical qualification (including 400G/lane USFP) and field serviceability become primary deployment gates.
+            </p>
+            <div class="bottleneck-meta">
+              <span class="tag">Supply + Physics</span>
+              <span class="tag tag-slate">L1 E-O-E</span>
+              <span class="tag tag-positive">Mitigation: 220 GHz SiPh / COM 4.7 &amp; Multi-Vendor LLR Gates</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bottleneck-item">
+          <span class="index-num">04</span>
+          <div>
+            <h3 class="subhead">Shallow-Buffer Scale-Out vs. Deep-Buffer Scale-Across Boundary Mismatches</h3>
+            <p style="margin:0;">
+              As campus switch SRAM density drops (~4.4 MB/Tbps on Tomahawk 4 to ~2.6 MB/Tbps on Tomahawk 6) while Scale-Across links introduce 500 MB+ BDP windows, bridging shallow campus leaf/spines onto Jericho4 or coherent WAN routers creates severe tail-drop and micro-burst synchronization risks. Standardizing RTT-scaled congestion control, SR-TE protection, and line-rate MACsec/Post-Quantum Cryptography offloads across switches and coherent optics remains largely unresolved.
+            </p>
+            <div class="bottleneck-meta">
+              <span class="tag">BDP Mismatch</span>
+              <span class="tag tag-slate">Campus-to-WAN</span>
+              <span class="tag tag-positive">Mitigation: 400G/800G Impairment &amp; PQC Throughput Emulation</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bottleneck-item">
+          <span class="index-num">05</span>
+          <div>
+            <h3 class="subhead">Collective Library &amp; Control-Plane Coupling</h3>
+            <p style="margin:0;">
+              Google’s OCS relies on tight Orion SDN and XLA compiler coupling; Spectrum-X relies on ConnectX/NVOS/DOCA telemetry; and mixed RoCE clusters suffer erratic NCCL slowdowns when heterogeneous NOS platforms (SONiC, OcNOS, Arista EOS, Junos OS Evolved) implement inconsistent queue scheduling, PFC watchdogs, or telemetry schemas. Standardizing open collective-aware telemetry across mixed NIC/switch/XPU fleets will remain an operational hurdle through 2031.
+            </p>
+            <div class="bottleneck-meta">
+              <span class="tag">L7 Goodput Gap</span>
+              <span class="tag tag-slate">Control Plane / NOS</span>
+              <span class="tag tag-positive">Mitigation: CI/CD Network Digital Twins &amp; Chakra DAG Replay</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="dossier-footer">
+      <div class="mono-label">Methodology &amp; Source Attribution</div>
+      <p style="margin:var(--space-xs) 0 0 0;">
+        Synthesized from 2025–2026 AI infrastructure architecture and industry research. All hardware specs, cluster benchmarks, and financial disclosures reflect reported figures and primary engineering publications; areas lacking independent multi-vendor verification are explicitly noted in Section 05.
+      </p>
+      <div class="source-list">
+        Primary Sources Referenced: NGI Data Center Networking Report (2026) &middot; Cignal AI Scale-Across &amp; OCS Forecasts (2026) &middot; Ultra Ethernet Consortium (UET 1.0/1.1) &middot; Open Compute Project / OpenAI Multipath Reliable Connection (MRC) &amp; SRv6 Whitepaper (2026) &middot; Meta Engineering SIGCOMM 2024 &amp; Disaggregated Scheduled Fabric (DSF) Disclosures &middot; EuroSys 2026 (Themis) &amp; APNet 2025 &middot; Microsoft Azure AI Foundry ECN/PFC Engineering Guidance &middot; HPE Packet-Spraying Validation &middot; NVIDIA Vera Rubin NVL72, Spectrum-6, Spectrum-XGS, DSX Air &amp; MLPerf 6.1 Documentation &middot; AMD Instinct MI355X, Pensando &amp; UALink 200G 1.0 Specifications &middot; Broadcom Tomahawk 4/5/6 &amp; Jericho4 Architecture References &middot; Cisco Silicon One G300 &amp; Secure Firewall Documentation &middot; Oracle Cloud Infrastructure Zettascale Supercluster Engineering &middot; Dealroom &amp; J.P. Morgan Neocloud Credit Analyses &middot; IETF BMWG AI Fabric Benchmarking Drafts &middot; Keysight Technologies, VIAVI Solutions, Spirent, Forward Networks &amp; Scala Computing Technical Documentation.
+      </div>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ── DATA STORES (Backtick literals throughout) ── */
+    const tierDetails = {
+      scaleup: {
+        cards: [
+          {
+            title: `Memory vs. Load/Store Semantics`,
+            body: `Scale-up fabrics carry latency-critical tensor-parallel and MoE AllToAll traffic. Hardware-coherent links (NVLink-C2C) simplify shared programming but incur directory-snoop overhead, whereas UALink 1.0 uses software-coherent 64B–256B Load/Store/Atomic (LSA) requests to scale toward 1,000 XPUs at <150 ns (25T) and <250 ns (100T) switch latency. PCIe Gen 5/6 remains limited by root-complex contention, though UALink retains PCIe for enumeration and TEE/TDISP security.`
+          },
+          {
+            title: `Rack-Level Divergence: Rubin NVL72 vs. MI355X`,
+            body: `NVIDIA’s Vera Rubin NVL72 packs 36 Vera CPUs, 72 Rubin GPUs, and 36 NVLink 6 NVSwitches into one all-to-all rack domain (3.6 TB/s per GPU, 260 TB/s aggregate, 288 GB/GPU—delivering up to 3.7x GB300 in MLPerf 6.1 Preview despite 2026 trade-press reports of pre-prod HBM4/NVL6 trims). AMD’s MI355X matches 288 GB HBM3E (8 TB/s) in an 8-GPU UBB 2.0 domain (2,304 GB pooled over 7 Infinity Fabric links), bridging to 128-GPU racks via PCIe Gen 5 until MI400/MI450 Helios adds rack-scale UALink.`
+          },
+          {
+            title: `Google Palomar OCS & Rate Transparency`,
+            body: `Using dual 2D MEMS mirrors on 1310 nm light paths, Google’s Palomar OCS eliminates O-E-O conversion and packet buffers—linking 64-chip 3D-torus Cubes across 48 OCS units (4,096 TPU v4) and scaling via WDM + optical circulators to 9,216 TPU v7 Ironwood chips. Pairing CPO with OCS compresses fabric energy from ~83 pJ/bit to 30–31 pJ/bit (~41% power and ~30% capex savings in Jupiter), though GPU OCS remains PoC outside Google.`
+          }
+        ]
+      },
+      scaleout: {
+        cards: [
+          {
+            title: `Turnkey InfiniBand vs. Multi-Vendor Ethernet`,
+            body: `400G NDR and 800G Quantum-X800 InfiniBand preserve operational fidelity via link-level Credit-Based Flow Control (CBFC), avoiding PFC tuning. However, Ethernet overtook InfiniBand in new scale-out builds by mid-2025 because buyers demand multi-vendor switch/NIC diversity and IP routability across 100,000+ XPU clusters.`
+          },
+          {
+            title: `Endpoint Intelligence Over Switch Complexity`,
+            body: `Both UEC (UET 1.0/1.1) and OpenAI MRC strip lossless PFC out of switches. Sender NICs spray per-packet UDP entropy across all equal-cost paths; receiver NICs execute direct out-of-order DMA placement (RUD) using packet-carried virtual addresses/rkeys, backed by packet trimming, LLR, and SACK/NACK.`
+          },
+          {
+            title: `Ethernet-Framed Scale-Up Alternatives (ESUN / SUE)`,
+            body: `Broadcom’s SUE and OCP’s Open Scale Up Ethernet (ESUN) align scale-up pods with 224G Ethernet PHYs and L2/L3 headers while layering link-level reliability (AFH, LLR, CBFC) for single-hop rack domains—creating a parallel ecosystem alongside UALink 200G 1.0.`
+          }
+        ]
+      },
+      scaleacross: {
+        cards: [
+          {
+            title: `500 MB BDP & 14–15x Bandwidth Surge`,
+            body: `Single-site utility power caps force frontier clusters across metro and regional fiber. Backend scale-across carries synchronous collectives at 14x–15x frontend DCI bandwidth. At ~5 µs/km (~1 ms RTT/100 km), an 800G link over a 5 ms RTT holds a 500 MB Bandwidth-Delay Product—far beyond shallow campus switch SRAM.`
+          },
+          {
+            title: `Deep-Buffer VOQ vs. RTT-Compensated Ethernet`,
+            body: `Broadcom’s 51.2T Jericho4 pairs on-chip SRAM with 32+ GB off-chip HBM Virtual Output Queuing (VOQ) and inline MACsec to sustain lossless RoCE beyond 100 km. NVIDIA Spectrum-XGS applies RTT-compensated congestion control, reporting up to 1.9x higher NCCL all-reduce bandwidth over 10 km than standard Ethernet.`
+          },
+          {
+            title: `Encrypted Elephant Flows Break Legacy Firewalls`,
+            body: `Multi-terabit encrypted training flows (>1 GB/10s) exhaust software firewall inspection cores and bypass Snort engines. Scale-Across backbones instead rely on SR-TE, TI-LFA sub-second failover, EVPN-MPLS, and IPoDWDM alongside hardware MACsec in Jericho4 or Acacia 800ZR+ pluggables.`
+          }
+        ]
+      }
+    };
+
+    const transportRegimes = {
+      roce: {
+        title: `Classic RoCEv2 (ECMP + L2 PFC)`,
+        summary: `Low-entropy 5-tuple ECMP hashes collide elephant flows onto Spine 1 while Spine 2–3 sit idle. Tight PFC X_OFF watermarks trip faster than the 15–40 µs RTT ECN/DCQCN loop, propagating L2 PAUSE storms and triggering 100–200 ms watchdog drops.`,
+        metrics: [
+          { label: `Feedback Loop`, val: `15–40 µs RTT` },
+          { label: `Watchdog Risk`, val: `100–200 ms drop` },
+          { label: `Fabric Mode`, val: `Lossless Priority 3` }
+        ],
+        mode: `roce`
+      },
+      naive: {
+        title: `Naïve Packet Spraying + Standard RNIC`,
+        summary: `Spraying packets across all spines fixes ECMP collisions, but out-of-order arrivals break standard RoCEv2 RC hardware. Commodity RNICs mistake OOO packets for drops, triggering spurious NACK storms and severe rate collapse.`,
+        metrics: [
+          { label: `HPE ConnectX-6 Dx`, val: `>80x collapse` },
+          { label: `1% CNP Impact`, val: `-60% healthy util` },
+          { label: `Root Cause`, val: `Strict In-Order RC` }
+        ],
+        mode: `naive`
+      },
+      mrc: {
+        title: `UEC 1.0/1.1 & OpenAI MRC (RUD + Trimming)`,
+        summary: `Sender NICs spray per-packet UDP entropy across all planes; congested switches trim payloads and forward headers immediately. Receiver NICs DMA out-of-order packets straight into target memory (RUD), isolating link faults in microseconds.`,
+        metrics: [
+          { label: `Lossless PFC`, val: `Eliminated` },
+          { label: `MRC Fault Test`, val: `4 Spine Reboots` },
+          { label: `UEC Scale Target`, val: `1,000,000+ XPU` }
+        ],
+        mode: `mrc`
+      },
+      spx: {
+        title: `NVIDIA Spectrum-X (Quantized JSQ AR)`,
+        summary: `Co-designed ConnectX SuperNICs and Spectrum switches execute hardware Adaptive Routing via a quantized Join-Shortest-Queue algorithm at sub-microsecond timescales, holding ECN back until adaptive fabric capacity is saturated.`,
+        metrics: [
+          { label: `Claimed Step Time`, val: `668 ms stable` },
+          { label: `Routing Granularity`, val: `Sub-µs JSQ AR` },
+          { label: `Benchmark Status`, val: `Vendor-Reported` }
+        ],
+        mode: `spx`
+      }
+    };
+
+    const marketProfiles = [
+      {
+        name: `Google`,
+        segment: `hyperscaler`,
+        tag: `Dual-Track Proprietary + GCP`,
+        compute: `Proprietary TPU v4–v7 Ironwood (9,216-chip 3D Torus + Palomar MEMS OCS); also deploys NVIDIA Vera Rubin on GCP.`,
+        network: `Jupiter OCS + Orion SDN; Falcon transport (committed for future NVIDIA ConnectX-10).`,
+        rationale: `Optimizes internal XLA/JAX models on TPU/OCS (reported 1M TPU Anthropic deal) while hosting NVIDIA GPUs for enterprise GCP share.`,
+        risk: `Proprietary XLA/3D-torus stack limits code portability; non-Google TPU access remains cloud-tethered.`
+      },
+      {
+        name: `Amazon (AWS)`,
+        segment: `hyperscaler`,
+        tag: `Nitro SRD + Dual Silicon`,
+        compute: `Custom Trainium2/3 (144 GB HBM3e, 144-chip NeuronLink UltraServer) plus 1M GTC '26 + 2M additional NVIDIA GPUs (2027–28).`,
+        network: `Custom EFA / SRD on Nitro DPUs; collaborating with NVIDIA on Spectrum networking and Vera CPUs.`,
+        rationale: `Pairs AWS-native $/token economics (Trainium3/Neuron) with massive NVIDIA fleet for full CUDA compatibility.`,
+        risk: `Neuron SDK porting friction vs. CUDA; Trainium3's 144 GB HBM trails B300/MI355X's 288 GB on large KV caches.`
+      },
+      {
+        name: `Meta`,
+        segment: `hyperscaler`,
+        tag: `Open Ethernet Dual-Sourcer`,
+        compute: `Custom MTIA silicon + NVIDIA Rubin/Blackwell + AMD Instinct + external clouds (Nebius, CoreWeave, GCP).`,
+        network: `SIGCOMM '24 RoCEv2, Disaggregated Scheduled Fabric (DSF), MetaRoCE; dual-sourcing IceCube (TH6) & IceCube-N (Spectrum-6).`,
+        rationale: `Aggressively dual-sources 102.4T switches (Broadcom + NVIDIA) on near-identical designs to neutralize single-vendor pricing leverage.`,
+        risk: `Operational complexity across heterogeneous internal and rented clusters; multi-stack collective tuning.`
+      },
+      {
+        name: `Oracle (OCI)`,
+        segment: `neocloud`,
+        tag: `Neutral Multi-Silicon Cloud`,
+        compute: `Neutral multi-silicon host: NVIDIA Vera Rubin NVL72, AMD MI355X & Helios, Google TPUs, and Cerebras.`,
+        network: `131,072-GPU 400G 3-tier Clos RoCEv2 Zettascale fabric (2/5/8 µs tier latency); deploying Spectrum-6 & Pensando Pollara.`,
+        rationale: `Positions OCI as a neutral, sovereign-ready multi-accelerator supercluster alternative to hyperscaler ASIC lock-in.`,
+        risk: `Integrating disparate software stacks (NCCL, RCCL, XLA) onto shared RoCEv2 cluster fabrics.`
+      },
+      {
+        name: `Neoclouds (CoreWeave, Nebius, Lambda, Crusoe)`,
+        segment: `neocloud`,
+        tag: `High-Yield Scale-Up`,
+        compute: `Heavily NVIDIA-anchored (GB200/GB300 NVL72, early Vera Rubin); Crusoe differentiates with on-demand AMD MI300X/MI355X.`,
+        network: `Historically Quantum-2/X800 InfiniBand & Spectrum-X; early adopters of Spectrum-6 & OpenAI MRC.`,
+        rationale: `Turnkey NVIDIA stacks enabled rapid time-to-market; diversifying toward AMD and open Ethernet to defend gross margins.`,
+        risk: `High-yield GPU-backed debt & concentration (CoreWeave 626M Q2'26 net loss; Nebius 27B Meta deal; Lambda $50B backlog / $35B Anthropic); InP optics & power delays.`
+      },
+      {
+        name: `NVIDIA`,
+        segment: `silicon`,
+        tag: `Turnkey + Selective Opening`,
+        compute: `Vera Rubin NVL72 / NVLink 6; NVLink Fusion opened to Qualcomm, Fujitsu, Marvell, MediaTek, Intel, AWS; Vera CPUs.`,
+        network: `Quantum-X800 IB, Spectrum-6, Spectrum-XGS, ConnectX-9, BlueField-4 DPU, plus MRC & Falcon transport support.`,
+        rationale: `Co-designs full-stack AI factories (MGX/DSX open specs) while selectively embracing open Ethernet (MRC, Falcon) to retain hyperscalers.`,
+        risk: `Pre-production yield/ramp adjustments (reported Rubin HBM4/NVL6 spec trims); sustained hyperscaler anti-lock-in pushback.`
+      },
+      {
+        name: `AMD`,
+        segment: `silicon`,
+        tag: `Open Standards Coalition`,
+        compute: `MI355X (8-GPU UBB 2.0, ROCm 7.x / RCCL); MI400/MI450 Helios rack-scale via UALink (targeting 31 TB HBM, 260 TB/s).`,
+        network: `Pensando Pollara 400G & Vulcano 800G programmable AI NICs; co-authored OpenAI MRC & UEC/NSCC congestion control.`,
+        rationale: `Anchors open-standards coalition (OCP, UALink, UEC, ESUN, MRC) paired with 288 GB HBM $/token edge.`,
+        risk: `8-GPU scale-up ceiling on MI355X until Helios ships; ROCm/RCCL ecosystem maturity vs. CUDA/NCCL.`
+      },
+      {
+        name: `Merchant Silicon & Open Ecosystem`,
+        segment: `silicon`,
+        tag: `Disaggregated Supply Chain`,
+        compute: `Broadcom SUE, UALink switch/retimer ecosystem (Astera Labs, Synopsys 224G PHY IP), CXL.`,
+        network: `Broadcom TH6 / TH6-Davisson / Jericho4; Cisco G300; Marvell & Acacia coherent DSPs; Arista, HPE Juniper, Edgecore, UfiSpace + SONiC/OcNOS.`,
+        rationale: `Enables fully disaggregated multi-vendor fabrics (NICs, switches, NOS, optics) across hyperscalers, neoclouds, and telcos.`,
+        risk: `Cross-vendor congestion/FEC interoperability, InP laser shortages for 800G/1.6T optics, and NOS fragmentation.`
+      }
+    ];
+
+    const testingStages = [
+      {
+        id: `stage-1`,
+        risk: `l1`,
+        stageNum: `Stage 01`,
+        title: `L1 Physical, 200G PAM4 & E-O-E Margin`,
+        scope: `Pre-tapeout SerDes modeling through transceiver & copper cable qualification`,
+        opportunity: `Tightening 200G/224G PAM4 voltage/timing eyes and InP laser supply diversity turn automated multi-vendor COM, LDO, and LLR qualification into a high-value gate before rack assembly.`,
+        tools: [
+          {
+            name: `Keysight 220 GHz Parametric Test`,
+            badge: `SiPh & LDO`,
+            desc: `Validates silicon photonics and Linear Drive Optics (LDO) across shrinking electrical-optical-electrical margins.`
+          },
+          {
+            name: `Keysight ADS System Designer + VPIphotonics`,
+            badge: `COM 4.7`,
+            desc: `Models Channel Operating Margin (COM 4.7), IEEE 802.3, OIF, UALink, and UEC links to verify 224 Gbps transceivers and 1.6T margins pre-tapeout.`
+          },
+          {
+            name: `Keysight + Broadcom Live 1.6T LLR`,
+            badge: `Cross-Vendor`,
+            desc: `Demonstrates Link Layer Retry (LLR) interoperability live over 200G SerDes-based 1.6T physical links.`
+          }
+        ]
+      },
+      {
+        id: `stage-2`,
+        risk: `l27`,
+        stageNum: `Stage 02`,
+        title: `L2–L7 Pre-Silicon & Collective Emulation`,
+        scope: `EDA switch pipeline verification, synthetic incast & WAN PQC testing`,
+        opportunity: `Eliminating PFC pause storms and OOO NACK collapse requires deterministic impairment injection and workload-accurate DAG replay across mixed ASICs (TH6, G300) and programmable RNICs.`,
+        tools: [
+          {
+            name: `Keysight IxVerify`,
+            badge: `Pre-Silicon EDA`,
+            desc: `Validates terabit switch pipelines inside EDA emulation environments before ASIC tape-out to avoid costly re-spins.`
+          },
+          {
+            name: `VIAVI TestCenter B3 800G & CyberFlood CF1000`,
+            badge: `400G/800G`,
+            desc: `TestCenter B3 emulates GPU collectives across 400G/800G switches/DACs; CF1000 stresses 400G native TLS, Post-Quantum Cryptography (PQC), RDMA, and LLM inference.`
+          },
+          {
+            name: `Spirent Network Emulator & Scala ns-3`,
+            badge: `IETF BMWG`,
+            desc: `Spirent injects deterministic delay, corruption, and reordering; Scala’s MPI-enhanced ns-3 uses Chakra DAG traces to measure JCT, BusBW, and P99/P99.9 tail latency.`
+          }
+        ]
+      },
+      {
+        id: `stage-3`,
+        risk: `twin`,
+        stageNum: `Stage 03`,
+        title: `Day-2 Network Digital Twins & CI/CD`,
+        scope: `Virtual NOS replicas, deterministic L2–L7 models & generative fault injection`,
+        opportunity: `Modifying ECN watermarks, SRv6/BGP policies, or NOS images on live 100K-GPU clusters risks multi-million-dollar stalls—making CI/CD-coupled digital twins mandatory before every change window.`,
+        tools: [
+          {
+            name: `NVIDIA DSX Air + NetQ`,
+            badge: `Virtual NOS`,
+            desc: `Instantiates full virtual topologies running production Cumulus Linux and SONiC images with automated NetQ verification prior to hardware arrival.`
+          },
+          {
+            name: `Forward Networks Forward Enterprise`,
+            badge: `Deterministic L2–L7`,
+            desc: `Builds a mathematically deterministic behavioral model across on-prem switches/firewalls and AWS, Azure, GCP, and IBM Cloud to prove reachability and catch intent drift.`
+          },
+          {
+            name: `VIAVI Network Digital Twin`,
+            badge: `Telemetry + AI`,
+            desc: `Pairs live fabric telemetry with generative fault-injection and AI-driven scenario testing to validate agentic automation safely.`
+          }
+        ]
+      }
+    ];
+
+    /* ── STATE MANAGEMENT ── */
+    let appState = {
+      tier: `scaleup`,
+      regime: `roce`,
+      closAsic: 128,
+      closPlanes: 4,
+      closTiers: 2,
+      marketFilter: `all`,
+      testFilter: `all`
+    };
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        /* ignore sandbox persistence errors */
+      }
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* ── SECTION 01: TIER DEEP-DIVE ── */
+    function renderTierDetail() {
+      const container = document.getElementById(`tier-detail-container`);
+      if (!container) return;
+      const data = tierDetails[appState.tier] || tierDetails.scaleup;
+      container.innerHTML = `
+        <div class="tier-detail-grid">
+          ${data.cards.map(c => `
+            <div class="tier-subcard">
+              <h4>${c.title}</h4>
+              <p>${c.body}</p>
+            </div>
+          `).join(``)}
+        </div>
+      `;
+      const btnMap = { scaleup: `tier-btn-scaleup`, scaleout: `tier-btn-scaleout`, scaleacross: `tier-btn-scaleacross` };
+      Object.keys(btnMap).forEach(k => {
+        const b = document.getElementById(btnMap[k]);
+        if (b) b.classList.toggle(`is-active`, k === appState.tier);
+      });
+    }
+
+    function selectTier(tier) {
+      appState.tier = tier;
+      renderTierDetail();
+      persistState();
+    }
+
+    /* ── SECTION 02: TRANSPORT SCHEMATIC ── */
+    function renderTransportRegime() {
+      const r = transportRegimes[appState.regime] || transportRegimes.roce;
+      const titleEl = document.getElementById(`regime-title`);
+      const summaryEl = document.getElementById(`regime-summary`);
+      const metricsEl = document.getElementById(`regime-metrics`);
+      const svgEl = document.getElementById(`transport-svg`);
+
+      if (titleEl) titleEl.textContent = r.title;
+      if (summaryEl) summaryEl.textContent = r.summary;
+      if (metricsEl) {
+        metricsEl.innerHTML = r.metrics.map(m => `
+          <div class="metric-mini">
+            <div class="mono-label">${m.label}</div>
+            <div class="val">${m.val}</div>
+          </div>
+        `).join(``);
+      }
+
+      const btnMap = { roce: `reg-btn-roce`, naive: `reg-btn-naive`, mrc: `reg-btn-mrc`, spx: `reg-btn-spx` };
+      Object.keys(btnMap).forEach(k => {
+        const b = document.getElementById(btnMap[k]);
+        if (b) b.classList.toggle(`is-active`, k === appState.regime);
+      });
+
+      if (!svgEl) return;
+
+      const cPrimary = getCssVar(`--data-1`);
+      const cGold = getCssVar(`--data-2`);
+      const cGreen = getCssVar(`--data-3`);
+      const cRed = getCssVar(`--data-4`);
+      const cInk = getCssVar(`--on-surface`);
+      const cMuted = getCssVar(`--on-surface-variant`);
+      const cSurface = getCssVar(`--surface-container`);
+      const cCard = getCssVar(`--surface-container-low`);
+      const cBorder = getCssVar(`--outline-variant`);
+      const cOnError = getCssVar(`--on-error`);
+
+      let pathsMarkup = ``;
+      let statusBadge = ``;
+      let rxMarkup = ``;
+
+      if (r.mode === `roce`) {
+        pathsMarkup = `
+          <path d="M125 90 L220 110 L320 55 L420 110 L515 90" fill="none" stroke="${cRed}" stroke-width="4" />
+          <path d="M125 190 L220 170 L320 55" fill="none" stroke="${cRed}" stroke-width="3.5" stroke-dasharray="6 4" />
+          <path d="M220 110 L320 140 L420 110" fill="none" stroke="${cBorder}" stroke-width="1.5" />
+          <path d="M220 170 L320 225 L420 170" fill="none" stroke="${cBorder}" stroke-width="1.5" />
+          <rect x="275" y="18" width="90" height="20" rx="2" fill="${cRed}" />
+          <text x="320" y="32" text-anchor="middle" fill="${cOnError}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">PFC PAUSE STORM</text>
+          <text x="200" y="76" text-anchor="middle" fill="${cRed}" font-family="Geist Mono, monospace" font-size="9">ECMP COLLISION</text>
+        `;
+        rxMarkup = `<text x="572" y="155" text-anchor="middle" fill="${cRed}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">HoL BLOCKED</text>`;
+        statusBadge = `100–200 ms Watchdog Risk`;
+      } else if (r.mode === `naive`) {
+        pathsMarkup = `
+          <path d="M125 90 L220 110 L320 55 L420 110 L515 110" fill="none" stroke="${cGold}" stroke-width="2.5" />
+          <path d="M125 90 L220 110 L320 140 L420 110 L515 130" fill="none" stroke="${cGold}" stroke-width="2.5" stroke-dasharray="5 3" />
+          <path d="M125 190 L220 170 L320 225 L420 170 L515 170" fill="none" stroke="${cRed}" stroke-width="2.5" />
+          <path d="M515 120 L420 110 L320 140 L220 110 L125 100" fill="none" stroke="${cRed}" stroke-width="2" stroke-dasharray="3 3" />
+          <rect x="262" y="128" width="116" height="20" rx="2" fill="${cRed}" />
+          <text x="320" y="142" text-anchor="middle" fill="${cOnError}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">OOO NACK STORM</text>
+        `;
+        rxMarkup = `<text x="572" y="155" text-anchor="middle" fill="${cRed}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">&gt;80x COLLAPSE</text>`;
+        statusBadge = `Commodity RNIC Rejects OOO`;
+      } else if (r.mode === `mrc`) {
+        pathsMarkup = `
+          <path d="M125 90 L220 110 L320 55 L420 110 L515 105" fill="none" stroke="${cGreen}" stroke-width="3" />
+          <path d="M125 90 L220 110 L320 140 L420 110 L515 130" fill="none" stroke="${cPrimary}" stroke-width="3" />
+          <path d="M125 190 L220 170 L320 225 L420 170 L515 175" fill="none" stroke="${cGreen}" stroke-width="3" />
+          <path d="M125 190 L220 170 L320 140 L420 170 L515 155" fill="none" stroke="${cPrimary}" stroke-width="2.5" stroke-dasharray="6 3" />
+          <rect x="255" y="18" width="130" height="20" rx="2" fill="${cGreen}" />
+          <text x="320" y="32" text-anchor="middle" fill="${cOnError}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">UDP ENTROPY SPRAY</text>
+          <text x="320" y="258" text-anchor="middle" fill="${cPrimary}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">PACKET TRIMMING + SACK / NSCC</text>
+        `;
+        rxMarkup = `<text x="572" y="155" text-anchor="middle" fill="${cGreen}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">DIRECT OOO DMA</text>`;
+        statusBadge = `Zero PFC · Fault Isolated`;
+      } else {
+        pathsMarkup = `
+          <path d="M125 90 L220 110 L320 55 L420 110 L515 110" fill="none" stroke="${cPrimary}" stroke-width="3" />
+          <path d="M125 90 L220 110 L320 140 L420 110 L515 135" fill="none" stroke="${cPrimary}" stroke-width="3" />
+          <path d="M125 190 L220 170 L320 225 L420 170 L515 175" fill="none" stroke="${cGold}" stroke-width="3" />
+          <rect x="256" y="18" width="128" height="20" rx="2" fill="${cPrimary}" />
+          <text x="320" y="32" text-anchor="middle" fill="${cOnError}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">SUB-µS JSQ ADAPTIVE</text>
+          <text x="320" y="258" text-anchor="middle" fill="${cMuted}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">ECN HELD UNTIL AR SATURATED</text>
+        `;
+        rxMarkup = `<text x="572" y="155" text-anchor="middle" fill="${cPrimary}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">668 MS STEP CLAIM</text>`;
+        statusBadge = `Co-Designed Switch + SuperNIC`;
+      }
+
+      svgEl.innerHTML = `
+        <rect x="8" y="8" width="624" height="264" rx="4" fill="transparent" />
+        ${pathsMarkup}
+        <!-- Sender XPUs -->
+        <rect x="20" y="62" width="105" height="56" rx="4" fill="${cCard}" stroke="${cInk}" stroke-width="1.5" />
+        <text x="72" y="86" text-anchor="middle" fill="${cInk}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">XPU Rank 0</text>
+        <text x="72" y="103" text-anchor="middle" fill="${cMuted}" font-family="Geist Mono, monospace" font-size="10">Sender RNIC</text>
+
+        <rect x="20" y="162" width="105" height="56" rx="4" fill="${cCard}" stroke="${cInk}" stroke-width="1.5" />
+        <text x="72" y="186" text-anchor="middle" fill="${cInk}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">XPU Rank 1</text>
+        <text x="72" y="203" text-anchor="middle" fill="${cMuted}" font-family="Geist Mono, monospace" font-size="10">Sender RNIC</text>
+
+        <!-- Leaf Switches -->
+        <rect x="190" y="92" width="60" height="36" rx="3" fill="${cSurface}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="220" y="114" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">LEAF A</text>
+
+        <rect x="190" y="152" width="60" height="36" rx="3" fill="${cSurface}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="220" y="174" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">LEAF B</text>
+
+        <!-- Spines -->
+        <rect x="285" y="42" width="70" height="30" rx="3" fill="${cCard}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="320" y="61" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">SPINE 1</text>
+
+        <rect x="285" y="125" width="70" height="30" rx="3" fill="${cCard}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="320" y="144" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">SPINE 2</text>
+
+        <rect x="285" y="210" width="70" height="30" rx="3" fill="${cCard}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="320" y="229" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">SPINE 3</text>
+
+        <!-- Egress Leafs -->
+        <rect x="390" y="92" width="60" height="36" rx="3" fill="${cSurface}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="420" y="114" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">LEAF C</text>
+
+        <rect x="390" y="152" width="60" height="36" rx="3" fill="${cSurface}" stroke="${cInk}" stroke-width="1.2" />
+        <text x="420" y="174" text-anchor="middle" fill="${cInk}" font-family="Geist Mono, monospace" font-size="10" font-weight="600">LEAF D</text>
+
+        <!-- Receiver XPU -->
+        <rect x="515" y="82" width="110" height="116" rx="4" fill="${cCard}" stroke="${cInk}" stroke-width="1.5" />
+        <text x="570" y="114" text-anchor="middle" fill="${cInk}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Receiver XPU</text>
+        <text x="570" y="131" text-anchor="middle" fill="${cMuted}" font-family="Geist Mono, monospace" font-size="10">HBM Direct Target</text>
+        ${rxMarkup}
+        <text x="570" y="180" text-anchor="middle" fill="${cMuted}" font-family="Geist Mono, monospace" font-size="9">${statusBadge}</text>
+      `;
+    }
+
+    function selectRegime(regime) {
+      appState.regime = regime;
+      renderTransportRegime();
+      persistState();
+    }
+
+    /* ── SECTION 03: CHART.JS BUFFER SQUEEZE ── */
+    let bufferChartInstance = null;
+
+    function initBufferChart() {
+      const canvas = document.getElementById(`bufferChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const cPrimary = getCssVar(`--data-1`);
+      const cGold = getCssVar(`--data-2`);
+      const cInk = getCssVar(`--on-surface`);
+      const cMuted = getCssVar(`--on-surface-variant`);
+      const cGrid = getCssVar(`--outline-variant`);
+
+      if (bufferChartInstance) bufferChartInstance.destroy();
+
+      bufferChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [`Tomahawk 4 (25.6T)`, `Tomahawk 5 (51.2T)`, `Tomahawk 6 (102.4T)`, `Cisco G300 (102.4T)`],
+          datasets: [
+            {
+              label: `Aggregate Capacity (Tbps)`,
+              data: [25.6, 51.2, 102.4, 102.4],
+              backgroundColor: cPrimary,
+              borderRadius: 2,
+              yAxisID: `y`
+            },
+            {
+              label: `Buffer Density (MB / Tbps)`,
+              data: [4.4, 3.2, 2.6, 2.5],
+              type: `line`,
+              borderColor: cGold,
+              backgroundColor: cGold,
+              borderWidth: 3,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.15,
+              yAxisID: `y1`
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: `index`, intersect: false },
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                color: cInk,
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: cInk,
+              titleFont: { family: `'Geist Mono', monospace`, size: 11 },
+              bodyFont: { family: `'Plus Jakarta Sans', sans-serif`, size: 12 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: cMuted,
+                font: { family: `'Geist Mono', monospace`, size: 10.5 }
+              }
+            },
+            y: {
+              type: `linear`,
+              position: `left`,
+              title: {
+                display: true,
+                text: `Capacity (Tbps)`,
+                color: cPrimary,
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              },
+              grid: { color: cGrid },
+              ticks: {
+                color: cMuted,
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              },
+              suggestedMax: 120
+            },
+            y1: {
+              type: `linear`,
+              position: `right`,
+              title: {
+                display: true,
+                text: `SRAM Buffer (MB / Tbps)`,
+                color: getCssVar(`--tertiary`),
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              },
+              grid: { drawOnChartArea: false },
+              ticks: {
+                color: cMuted,
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              },
+              min: 0,
+              max: 5.5
+            }
+          }
+        }
+      });
+    }
+
+    /* ── SECTION 03: CLOS CALCULATOR ── */
+    function renderClosModel() {
+      const asicSelect = document.getElementById(`clos-asic`);
+      const planeSelect = document.getElementById(`clos-planes`);
+      const tierSelect = document.getElementById(`clos-tiers`);
+      if (!asicSelect || !planeSelect || !tierSelect) return;
+
+      asicSelect.value = String(appState.closAsic);
+      planeSelect.value = String(appState.closPlanes);
+      tierSelect.value = String(appState.closTiers);
+
+      const asicPorts = Number(appState.closAsic);
+      const planes = Number(appState.closPlanes);
+      const tiers = Number(appState.closTiers);
+
+      const effectiveRadix = asicPorts * planes;
+      const laneSpeed = Math.round(800 / planes);
+      const maxGpus = tiers === 2
+        ? Math.floor((effectiveRadix * effectiveRadix) / 2)
+        : Math.floor((effectiveRadix * effectiveRadix * effectiveRadix) / 4);
+      const maxHops = tiers === 2 ? `3 Hops` : `5 Hops`;
+      const blastPct = Math.round(100 / planes);
+
+      const outEl = document.getElementById(`clos-outputs`);
+      const barEl = document.getElementById(`clos-plane-bar`);
+      const blastEl = document.getElementById(`clos-blast-label`);
+      const noteEl = document.getElementById(`clos-note`);
+
+      if (outEl) {
+        outEl.innerHTML = `
+          <div class="clos-stat">
+            <div class="mono-label">Max Non-Blocking XPUs</div>
+            <div class="big-val">${maxGpus.toLocaleString(`en-US`)}</div>
+          </div>
+          <div class="clos-stat">
+            <div class="mono-label">Effective Plane Radix (k)</div>
+            <div class="big-val">${effectiveRadix} &times; ${laneSpeed}G</div>
+          </div>
+          <div class="clos-stat">
+            <div class="mono-label">Worst-Case Switch Hops</div>
+            <div class="big-val">${maxHops}</div>
+          </div>
+          <div class="clos-stat">
+            <div class="mono-label">Per-XPU Aggregate BW</div>
+            <div class="big-val">800G (${planes} plane${planes > 1 ? `s` : ``})</div>
+          </div>
+        `;
+      }
+
+      if (barEl) {
+        barEl.style.gridTemplateColumns = `repeat(${planes}, minmax(0, 1fr))`;
+        let slices = ``;
+        for (let i = 0; i < planes; i++) {
+          slices += `<div class="plane-slice ${i === 0 ? `is-fault` : ``}"></div>`;
+        }
+        barEl.innerHTML = slices;
+      }
+
+      if (blastEl) {
+        blastEl.textContent = `1 Plane Fault = ${blastPct}% Fabric Capacity Loss (${100 - blastPct}% Survives)`;
+      }
+
+      if (noteEl) {
+        let context = ``;
+        if (asicPorts === 64 && planes === 1 && tiers === 2) {
+          context = `Matches DeepSeek’s published 2,048-endpoint, 96-switch 2-tier fat-tree baseline before multi-plane splitting.`;
+        } else if (asicPorts === 64 && planes === 8 && tiers === 2) {
+          context = `Matches OpenAI MRC & Spectrum-X Multiplane (512² / 2 = 131,072 GPUs in 2 tiers at 100G per plane), replacing a 3-tier optical core.`;
+        } else if (asicPorts === 128 && planes >= 4 && tiers === 2) {
+          context = `102.4T silicon (Tomahawk 6 / Spectrum-6) connects 100,000+ XPUs in a flat 2-tier fabric at 200G per plane—cutting hops from 5 to 3 and shrinking transceiver power.`;
+        } else if (tiers === 3) {
+          context = `3-tier Clos architectures (such as OCI’s 131,072-GPU 400G Zettascale fabric with 2 µs / 5 µs / 8 µs tier latency) reach massive scale but add optical transceivers, power draw, and inter-pod congestion risk.`;
+        } else {
+          context = `Splitting an 800G port into ${planes} parallel ${laneSpeed}G planes multiplies effective switch radix to k = ${effectiveRadix} while isolating switch failures to 1/${planes} of bandwidth.`;
+        }
+        noteEl.textContent = context;
+      }
+    }
+
+    function updateClosModel() {
+      const asicSelect = document.getElementById(`clos-asic`);
+      const planeSelect = document.getElementById(`clos-planes`);
+      const tierSelect = document.getElementById(`clos-tiers`);
+      if (!asicSelect || !planeSelect || !tierSelect) return;
+
+      appState.closAsic = Number(asicSelect.value);
+      appState.closPlanes = Number(planeSelect.value);
+      appState.closTiers = Number(tierSelect.value);
+      renderClosModel();
+      persistState();
+    }
+
+    function applyClosPreset(asic, planes, tiers) {
+      appState.closAsic = asic;
+      appState.closPlanes = planes;
+      appState.closTiers = tiers;
+      renderClosModel();
+      persistState();
+    }
+
+    /* ── SECTION 04: MARKET PROFILES ── */
+    function renderMarketProfiles() {
+      const grid = document.getElementById(`market-grid`);
+      const countEl = document.getElementById(`market-count-label`);
+      if (!grid) return;
+
+      const filtered = appState.marketFilter === `all`
+        ? marketProfiles
+        : marketProfiles.filter(p => p.segment === appState.marketFilter);
+
+      if (countEl) {
+        countEl.textContent = `Showing ${filtered.length} Strategic Profile${filtered.length === 1 ? `` : `s`}`;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="figure-card market-card">
+          <div class="market-card-head">
+            <div>
+              <h3 class="subhead" style="margin:0;">${p.name}</h3>
+            </div>
+            <span class="tag tag-slate">${p.tag}</span>
+          </div>
+          <div class="market-kv">
+            <div class="market-kv-row">
+              <strong>Compute &amp; Scale-Up</strong>
+              <span>${p.compute}</span>
+            </div>
+            <div class="market-kv-row">
+              <strong>Scale-Out &amp; Scale-Across</strong>
+              <span>${p.network}</span>
+            </div>
+            <div class="market-kv-row">
+              <strong>Strategic Rationale</strong>
+              <span>${p.rationale}</span>
+            </div>
+            <div class="market-kv-row">
+              <strong>Supply Chain &amp; Operational Risk</strong>
+              <span>${p.risk}</span>
+            </div>
+          </div>
+        </article>
+      `).join(``);
+
+      const btnMap = {
+        all: `mkt-btn-all`,
+        hyperscaler: `mkt-btn-hyperscaler`,
+        neocloud: `mkt-btn-neocloud`,
+        silicon: `mkt-btn-silicon`
+      };
+      Object.keys(btnMap).forEach(k => {
+        const b = document.getElementById(btnMap[k]);
+        if (b) b.classList.toggle(`is-active`, k === appState.marketFilter);
+      });
+    }
+
+    function filterMarket(seg) {
+      appState.marketFilter = seg;
+      renderMarketProfiles();
+      persistState();
+    }
+
+    /* ── SECTION 05: TESTING OPPORTUNITIES ── */
+    function renderTestingGrid() {
+      const grid = document.getElementById(`testing-grid`);
+      const sel = document.getElementById(`test-risk-filter`);
+      if (!grid) return;
+      if (sel) sel.value = appState.testFilter;
+
+      const visibleStages = appState.testFilter === `all`
+        ? testingStages
+        : testingStages.filter(s => s.risk === appState.testFilter);
+
+      grid.innerHTML = visibleStages.map(stage => `
+        <article class="figure-card test-stage-card ${appState.testFilter !== `all` ? `is-selected` : ``}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+            <span class="index-num">${stage.stageNum}</span>
+            <span class="mono-label">${stage.scope}</span>
+          </div>
+          <h4 class="subhead" style="margin-top:var(--space-xs);">${stage.title}</h4>
+          <p style="font-size:0.9375rem; margin:var(--space-xs) 0 var(--space-md) 0;">
+            <strong>Strategic Opportunity:</strong> ${stage.opportunity}
+          </p>
+          <ul class="tool-list">
+            ${stage.tools.map(t => `
+              <li class="tool-item">
+                <div class="tool-item-name">
+                  <span>${t.name}</span>
+                  <span class="tag">${t.badge}</span>
+                </div>
+                <div class="tool-item-desc">${t.desc}</div>
+              </li>
+            `).join(``)}
+          </ul>
+        </article>
+      `).join(``);
+    }
+
+    function filterTesting(val) {
+      appState.testFilter = val;
+      renderTestingGrid();
+      persistState();
+    }
+
+    /* ── INITIALIZATION ── */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.tier && tierDetails[saved.tier]) appState.tier = saved.tier;
+            if (saved.regime && transportRegimes[saved.regime]) appState.regime = saved.regime;
+            if (saved.closAsic === 64 || saved.closAsic === 128) appState.closAsic = saved.closAsic;
+            if ([1, 2, 4, 8].includes(saved.closPlanes)) appState.closPlanes = saved.closPlanes;
+            if (saved.closTiers === 2 || saved.closTiers === 3) appState.closTiers = saved.closTiers;
+            if ([`all`, `hyperscaler`, `neocloud`, `silicon`].includes(saved.marketFilter)) appState.marketFilter = saved.marketFilter;
+            if ([`all`, `l1`, `l27`, `twin`].includes(saved.testFilter)) appState.testFilter = saved.testFilter;
+          }
+        }
+      } catch (e) {
+        /* fallback to default state */
+      }
+
+      renderTierDetail();
+      renderTransportRegime();
+      initBufferChart();
+      renderClosModel();
+      renderMarketProfiles();
+      renderTestingGrid();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
